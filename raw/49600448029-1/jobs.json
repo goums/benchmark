@@ -1,0 +1,305 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 152741987965,
+      "run_id": 49600448029,
+      "workflow_name": "benchmark",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/goums/benchmark/actions/runs/49600448029",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVngkFM8AAAAjkCHGfQ",
+      "head_sha": "7c4558ec0384df3642a8661e5ba6b3c8f1b67038",
+      "url": "https://api.github.com/repos/goums/benchmark/actions/jobs/152741987965",
+      "html_url": "https://github.com/goums/benchmark/actions/runs/49600448029/job/152741987965",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T17:17:41Z",
+      "started_at": "2026-12-15T17:17:44Z",
+      "completed_at": "2026-12-15T17:17:58Z",
+      "name": "plan",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T17:17:44Z",
+          "completed_at": "2026-12-15T17:17:45Z"
+        },
+        {
+          "name": "checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T17:17:45Z",
+          "completed_at": "2026-12-15T17:17:46Z"
+        },
+        {
+          "name": "node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T17:17:46Z",
+          "completed_at": "2026-12-15T17:17:54Z"
+        },
+        {
+          "name": "validate benchmark scripts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T17:17:54Z",
+          "completed_at": "2026-12-15T17:17:55Z"
+        },
+        {
+          "name": "matrix",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T17:17:55Z",
+          "completed_at": "2026-12-15T17:17:55Z"
+        },
+        {
+          "name": "Post node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-15T17:17:55Z",
+          "completed_at": "2026-12-15T17:17:55Z"
+        },
+        {
+          "name": "Post checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-15T17:17:55Z",
+          "completed_at": "2026-12-15T17:17:56Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-15T17:17:56Z",
+          "completed_at": "2026-12-15T17:17:56Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/goums/benchmark/check-runs/152741987965",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000000136,
+      "runner_name": "GitHub Actions 1000000136",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152742214983,
+      "run_id": 49600448029,
+      "workflow_name": "benchmark",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/goums/benchmark/actions/runs/49600448029",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVngkFM8AAAAjkCU9Rw",
+      "head_sha": "7c4558ec0384df3642a8661e5ba6b3c8f1b67038",
+      "url": "https://api.github.com/repos/goums/benchmark/actions/jobs/152742214983",
+      "html_url": "https://github.com/goums/benchmark/actions/runs/49600448029/job/152742214983",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T17:17:59Z",
+      "started_at": "2026-12-15T17:18:04Z",
+      "completed_at": "2026-12-15T17:23:15Z",
+      "name": "run luxor-hosted-4vcpu node-typescript 1",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T17:18:04Z",
+          "completed_at": "2026-12-15T17:18:05Z"
+        },
+        {
+          "name": "Set up runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T17:18:05Z",
+          "completed_at": "2026-12-15T17:18:05Z"
+        },
+        {
+          "name": "checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T17:18:05Z",
+          "completed_at": "2026-12-15T17:18:06Z"
+        },
+        {
+          "name": "fingerprint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T17:18:06Z",
+          "completed_at": "2026-12-15T17:18:06Z"
+        },
+        {
+          "name": "setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T17:18:06Z",
+          "completed_at": "2026-12-15T17:18:17Z"
+        },
+        {
+          "name": "work",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T17:18:17Z",
+          "completed_at": "2026-12-15T17:23:11Z"
+        },
+        {
+          "name": "upload fingerprint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T17:23:11Z",
+          "completed_at": "2026-12-15T17:23:12Z"
+        },
+        {
+          "name": "Post checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-15T17:23:12Z",
+          "completed_at": "2026-12-15T17:23:12Z"
+        },
+        {
+          "name": "Complete runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T17:23:12Z",
+          "completed_at": "2026-12-15T17:23:12Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T17:23:12Z",
+          "completed_at": "2026-12-15T17:23:12Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/goums/benchmark/check-runs/152742214983",
+      "labels": [
+        "luxor-ubuntu-medium-4c-8g"
+      ],
+      "runner_id": 42,
+      "runner_name": "tenki-sandbox-517295f2-da41-49cd-8e29-55901069135e",
+      "runner_group_id": 1,
+      "runner_group_name": "Default"
+    },
+    {
+      "id": 152746294915,
+      "run_id": 49600448029,
+      "workflow_name": "benchmark",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/goums/benchmark/actions/runs/49600448029",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOVngkFM8AAAAjkGN-gw",
+      "head_sha": "7c4558ec0384df3642a8661e5ba6b3c8f1b67038",
+      "url": "https://api.github.com/repos/goums/benchmark/actions/jobs/152746294915",
+      "html_url": "https://github.com/goums/benchmark/actions/runs/49600448029/job/152746294915",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T17:23:15Z",
+      "started_at": "2026-12-15T17:23:17Z",
+      "completed_at": null,
+      "name": "collect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T17:23:18Z",
+          "completed_at": "2026-12-15T17:23:19Z"
+        },
+        {
+          "name": "checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T17:23:19Z",
+          "completed_at": "2026-12-15T17:23:21Z"
+        },
+        {
+          "name": "node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T17:23:21Z",
+          "completed_at": "2026-12-15T17:23:33Z"
+        },
+        {
+          "name": "download fingerprints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T17:23:33Z",
+          "completed_at": "2026-12-15T17:23:33Z"
+        },
+        {
+          "name": "collect",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T17:23:33Z",
+          "completed_at": "2026-12-15T17:23:34Z"
+        },
+        {
+          "name": "archive raw data",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 6,
+          "started_at": "2026-12-15T17:23:34Z",
+          "completed_at": null
+        },
+        {
+          "name": "publish to the results branch",
+          "status": "pending",
+          "conclusion": null,
+          "number": 7,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post node",
+          "status": "pending",
+          "conclusion": null,
+          "number": 13,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post checkout",
+          "status": "pending",
+          "conclusion": null,
+          "number": 14,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/goums/benchmark/check-runs/152746294915",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000000137,
+      "runner_name": "GitHub Actions 1000000137",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
