@@ -1,0 +1,15 @@
+{
+  "repo": "goums/benchmark",
+  "runId": 49601891718,
+  "attempt": 1,
+  "headSha": "7c4558ec0384df3642a8661e5ba6b3c8f1b67038",
+  "jobs": [
+    {
+      "jobId": 152747427797,
+      "name": "run luxor-hosted-4vcpu rust-analyzer 1",
+      "route": "luxor-hosted-4vcpu",
+      "archived": false,
+      "reason": "route-not-enabled"
+    }
+  ]
+}
