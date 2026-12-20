@@ -1,0 +1,58 @@
+name: macos baseline (github-hosted)
+# CIR-1445 internal baseline, not a benchmark result: the same jobs as the private macOS qualification, on GitHub's free hosted
+# macOS runner, for queue-to-start latency only. Nothing here writes the results branch.
+on:
+  push:
+    branches: [cir-1445-macos-baseline]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: |
+          sw_vers; uname -m; sysctl -n hw.ncpu hw.memsize machdep.cpu.brand_string
+          echo "ImageOS=$ImageOS ImageVersion=$ImageVersion RUNNER_NAME=$RUNNER_NAME"
+      - name: Node TypeScript build
+        run: |
+          node -v
+          mkdir -p /tmp/ts && cd /tmp/ts && npm init -y >/dev/null && npm i -s typescript@5 >/dev/null
+          printf 'const x: number = 41;\nconsole.log(x + 1);\n' > a.ts
+          npx tsc a.ts && node a.js | grep -x 42
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Rust build and test
+        run: |
+          cargo --version
+          cargo new --lib /tmp/r && cd /tmp/r && cargo test --release
+  xcode:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3]
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Xcode build and iOS Simulator test
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios
+          mkdir -p /tmp/Pkg && cd /tmp/Pkg && swift package init --type library --name Pkg >/dev/null
+          swift build
+          UDID=$(xcrun simctl list devices available -j | /usr/bin/python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in sorted(d.items()) if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          echo "simulator $UDID"
+          time xcodebuild test -scheme Pkg -destination "id=$UDID" CODE_SIGNING_ALLOWED=NO | tail -8
