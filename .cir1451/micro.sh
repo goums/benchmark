@@ -8,17 +8,20 @@ case "$1" in
 apt)
   export DEBIAN_FRONTEND=noninteractive
   PKGS="libpq-dev postgresql-client libxml2-dev libxslt1-dev imagemagick graphviz"
+  rm_pkgs(){ sudo apt-get purge -y -qq $PKGS >/dev/null 2>&1; sudo apt-get autoremove --purge -y -qq >/dev/null 2>&1; P "apt_new_pkgs_$1" "$(apt-get install -s $PKGS 2>/dev/null | grep -c '^Inst ')"; }
+  P mandb_before "$(debconf-show man-db 2>/dev/null | grep auto-update | xargs) file=$(test -e /var/lib/man-db/auto-update && echo yes || echo no)"
   t0; sudo apt-get update -qq; t1 apt_update
   t0; sudo apt-get install -y -qq --download-only $PKGS >/dev/null; t1 apt_download
-  n=$(apt-get install -s $PKGS 2>/dev/null | grep -c '^Inst '); P apt_new_pkgs "$n"
-  # 1) image default config
-  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_default
-  sudo apt-get purge -y -qq --autoremove $PKGS >/dev/null 2>&1
-  # 2) tuned: no man-db trigger, dpkg force-unsafe-io (what we would bake)
-  echo 'set man-db/auto-update false' | sudo debconf-communicate >/dev/null 2>&1 || true
-  sudo rm -f /var/lib/man-db/auto-update
+  P apt_new_pkgs "$(apt-get install -s $PKGS 2>/dev/null | grep -c '^Inst ')"
+  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_a_image_default
+  rm_pkgs b
+  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_b_image_default_again
+  rm_pkgs c
+  echo 'man-db man-db/auto-update boolean false' | sudo debconf-set-selections; sudo rm -f /var/lib/man-db/auto-update
+  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_c_mandb_off
+  rm_pkgs d
   echo 'force-unsafe-io' | sudo tee /etc/dpkg/dpkg.cfg.d/99cir1451-unsafe-io >/dev/null
-  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_tuned
+  t0; sudo apt-get install -y -qq $PKGS >/dev/null; t1 apt_install_d_mandb_off_unsafe_io
   sudo rm -f /etc/dpkg/dpkg.cfg.d/99cir1451-unsafe-io
   ;;
 disk)

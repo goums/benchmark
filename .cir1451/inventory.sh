@@ -6,6 +6,7 @@ p cpu "$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs)"
 p nproc "$(nproc)"
 p mem_mb "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)"
 p swap_mb "$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)"
+p go "$(go version 2>/dev/null || echo missing)"
 p kernel "$(uname -r)"
 p os "$(. /etc/os-release; echo "$PRETTY_NAME")"
 p image_version "${ImageVersion:-unset}"
@@ -19,14 +20,14 @@ p df_work "$(df -BG --output=size,used,avail "${GITHUB_WORKSPACE:-$PWD}" | tail 
 p used_root_gb "$(df -BG --output=used / | tail -1 | tr -dc 0-9)"
 p dpkg_count "$(dpkg-query -f '.\n' -W 2>/dev/null | wc -l)"
 p snap "$(command -v snap >/dev/null && echo yes || echo no)"
-for d in /opt/hostedtoolcache /usr/local /opt /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/lib/jvm; do
+for d in /opt/hostedtoolcache /usr/local /opt /usr/lib/jvm; do
   [ -d "$d" ] && p "du$(echo $d | tr / _)" "$(sudo du -sm "$d" 2>/dev/null | cut -f1)MB"
 done
 p toolcache "$(ls /opt/hostedtoolcache 2>/dev/null | tr '\n' ' ')"
 for t in node Python go Java_Temurin-Hotspot_jdk PyPy Ruby CodeQL; do
   [ -d /opt/hostedtoolcache/$t ] && p "tc.$t" "$(ls /opt/hostedtoolcache/$t | tr '\n' ' ')"
 done
-for c in node npm pnpm yarn python3 pip3 go java rustc cargo gcc clang cmake docker gh aws az gcloud kubectl helm terraform jq yq zstd git git-lfs pwsh dotnet ruby php; do
+for c in node npm pnpm yarn python3 pip3 java rustc cargo gcc clang cmake docker gh aws az gcloud kubectl helm terraform jq yq zstd git git-lfs pwsh dotnet ruby php; do
   v=$( (timeout 5 $c --version 2>&1 || timeout 5 $c version 2>&1) | head -1 | tr -d '\r' | cut -c1-60)
   command -v $c >/dev/null 2>&1 && p "ver.$c" "$v" || p "ver.$c" missing
 done
@@ -48,3 +49,5 @@ p services_running "$(systemctl list-units --type=service --state=running --no-l
 p uptime_s "$(cut -d' ' -f1 /proc/uptime)"
 p boot_systemd "$(systemd-analyze 2>/dev/null | head -1)"
 p env_keys "$(env | cut -d= -f1 | grep -vE 'TOKEN|SECRET|KEY|JIT|PASSWORD' | sort | tr '\n' ' ')"
+systemd-analyze blame 2>/dev/null | head -15 | awk '{printf "%s:%s ", $NF, $1} END {print ""}' | sed 's/^/CIR1451 inv.boot_blame=/'
+systemd-analyze critical-chain 2>/dev/null | tail -n +3 | head -15 | tr -s ' ' | tr '\n' ';' | sed 's/^/CIR1451 inv.boot_chain=/'; echo
