@@ -21,6 +21,7 @@ jobs:
         run: |
           echo "CIR1454 cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) nproc=$(nproc) mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) swap=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)"
           echo "CIR1454 baked=$(cat /opt/ci-router/baked 2>/dev/null || echo none) image=$(cat /etc/ci-router-image-* 2>/dev/null | head -1) uptime=$(cut -d' ' -f1 /proc/uptime) rustc=$(rustc --version 2>/dev/null) tc=$(ls /opt/hostedtoolcache 2>/dev/null | tr '\n' ,) root=$(findmnt -no FSTYPE,SOURCE / | tr ' ' '|')"
+          echo "CIR1454 df=$(df -BG --output=size,used,avail / | tail -1 | xargs) os=$(. /etc/os-release; echo $ID-$VERSION_ID)"
           docker info --format 'CIR1454 docker={{.Driver}} {{.ServerVersion}} mirrors={{.RegistryConfig.Mirrors}}' 2>/dev/null || echo "CIR1454 docker=none"
       - uses: actions/checkout@v7.0.1
       - name: docker pull node:22
@@ -49,6 +50,7 @@ jobs:
         run: |
           echo "CIR1454 cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) nproc=$(nproc) mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) swap=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)"
           echo "CIR1454 baked=$(cat /opt/ci-router/baked 2>/dev/null || echo none) image=$(cat /etc/ci-router-image-* 2>/dev/null | head -1) uptime=$(cut -d' ' -f1 /proc/uptime) rustc=$(rustc --version 2>/dev/null) tc=$(ls /opt/hostedtoolcache 2>/dev/null | tr '\n' ,) root=$(findmnt -no FSTYPE,SOURCE / | tr ' ' '|')"
+          echo "CIR1454 df=$(df -BG --output=size,used,avail / | tail -1 | xargs) os=$(. /etc/os-release; echo $ID-$VERSION_ID)"
           docker info --format 'CIR1454 docker={{.Driver}} {{.ServerVersion}} mirrors={{.RegistryConfig.Mirrors}}' 2>/dev/null || echo "CIR1454 docker=none"
       - uses: actions/checkout@v7.0.1
         with: { repository: microsoft/TypeScript, ref: v5.9.3, fetch-depth: 1 }
@@ -71,6 +73,7 @@ jobs:
         run: |
           echo "CIR1454 cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) nproc=$(nproc) mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) swap=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)"
           echo "CIR1454 baked=$(cat /opt/ci-router/baked 2>/dev/null || echo none) image=$(cat /etc/ci-router-image-* 2>/dev/null | head -1) uptime=$(cut -d' ' -f1 /proc/uptime) rustc=$(rustc --version 2>/dev/null) tc=$(ls /opt/hostedtoolcache 2>/dev/null | tr '\n' ,) root=$(findmnt -no FSTYPE,SOURCE / | tr ' ' '|')"
+          echo "CIR1454 df=$(df -BG --output=size,used,avail / | tail -1 | xargs) os=$(. /etc/os-release; echo $ID-$VERSION_ID)"
           docker info --format 'CIR1454 docker={{.Driver}} {{.ServerVersion}} mirrors={{.RegistryConfig.Mirrors}}' 2>/dev/null || echo "CIR1454 docker=none"
       - uses: actions/checkout@v7.0.1
         with: { repository: BurntSushi/ripgrep, ref: 14.1.1, fetch-depth: 1 }
@@ -92,6 +95,7 @@ jobs:
         run: |
           echo "CIR1454 cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | xargs) nproc=$(nproc) mem=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo) swap=$(awk '/SwapTotal/{print int($2/1024)}' /proc/meminfo)"
           echo "CIR1454 baked=$(cat /opt/ci-router/baked 2>/dev/null || echo none) image=$(cat /etc/ci-router-image-* 2>/dev/null | head -1) uptime=$(cut -d' ' -f1 /proc/uptime) rustc=$(rustc --version 2>/dev/null) tc=$(ls /opt/hostedtoolcache 2>/dev/null | tr '\n' ,) root=$(findmnt -no FSTYPE,SOURCE / | tr ' ' '|')"
+          echo "CIR1454 df=$(df -BG --output=size,used,avail / | tail -1 | xargs) os=$(. /etc/os-release; echo $ID-$VERSION_ID)"
           docker info --format 'CIR1454 docker={{.Driver}} {{.ServerVersion}} mirrors={{.RegistryConfig.Mirrors}}' 2>/dev/null || echo "CIR1454 docker=none"
       - name: setup-python 3.12 (no cache)
         uses: actions/setup-python@v7.1.0
