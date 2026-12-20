@@ -53,3 +53,8 @@ systemd-analyze blame 2>/dev/null | head -15 | awk '{printf "%s:%s ", $NF, $1} E
 systemd-analyze critical-chain 2>/dev/null | tail -n +3 | head -15 | tr -s ' ' | tr '\n' ';' | sed 's/^/CIR1451 inv.boot_chain=/'; echo
 sudo journalctl -b -o short-monotonic --no-pager 2>/dev/null | grep -E 'Reload|ci-router|Starting docker|Started docker|containerd.service|chronyd|ssh|Startup finished|cloud-init\[|Started cloud|Finished cloud|systemd-run|Accepted|Reached target' | cut -c1-200 | head -120 | sed 's/^/CIR1451 journal=/'
 for u in apt-daily.timer apt-daily-upgrade.timer docker.service containerd.service docker.socket snapd.service ModemManager.service multipathd.service pollinate.service unattended-upgrades.service; do printf 'CIR1451 unit.%s=%s/%s\n' "$u" "$(systemctl is-enabled $u 2>&1 | head -1)" "$(systemctl is-active $u 2>&1 | head -1)"; done
+# full journal window around our bootstrap (ours only has ci-router-boot)
+sudo journalctl -b -o short-monotonic --no-pager 2>/dev/null | awk '/Started ci-router-boot/{f=1} f{print; n++} n>=160{exit}' | grep -v 'containerd\[' | cut -c1-220 | sed 's/^/CIR1451 jwin=/'
+sudo journalctl -b -u ci-router-boot -o short-monotonic --no-pager 2>/dev/null | head -40 | cut -c1-220 | sed 's/^/CIR1451 jboot=/'
+T0=$(date +%s.%N); sudo systemctl mask --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1; printf 'CIR1451 t.post_mask_now=%.3f\n' "$(echo "$(date +%s.%N) - $T0" | bc)"
+T0=$(date +%s.%N); sudo systemctl mask apt-daily.service apt-daily-upgrade.service unattended-upgrades.service >/dev/null 2>&1; printf 'CIR1451 t.post_mask=%.3f\n' "$(echo "$(date +%s.%N) - $T0" | bc)"
