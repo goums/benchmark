@@ -1,0 +1,160 @@
+# CIR-1451 runner image comparison: the same jobs on GitHub's ubuntu-24.04 and on a CI Router route.
+# Scratch branch only (never main, never results). ubuntu-24.04 is the only line that differs between repositories.
+name: cir1451 image bench
+run-name: cir1451 ${{ github.sha }}
+on:
+  push:
+    branches: ['cir-1451-*']
+permissions:
+  contents: read
+env:
+  CIR_SIDE: github
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: inventory
+        run: bash .cir1451/inventory.sh
+      - name: setup-node 22
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '22' }
+      - name: setup-node 20
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '20' }
+      - name: setup-node 24
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '24' }
+      - name: setup-python 3.12
+        uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.12' }
+      - name: setup-python 3.13
+        uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.13' }
+      - name: setup-go stable
+        uses: actions/setup-go@v7.1.0
+        with: { go-version: stable, cache: false }
+      - name: setup-java 21
+        uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: '21' }
+      - name: setup-java 17
+        uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: '17' }
+      - name: versions after setup
+        run: node --version; python --version; go version; java -version 2>&1 | head -1
+      - name: apt
+        run: bash .cir1451/micro.sh apt
+      - name: disk
+        run: bash .cir1451/micro.sh disk
+      - name: cpu
+        run: bash .cir1451/micro.sh cpu
+      - name: net
+        run: bash .cir1451/micro.sh net
+      - name: overhead
+        if: always()
+        run: bash .cir1451/micro.sh overhead
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: bench }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: docker info
+        run: |
+          docker info --format 'CIR1451 docker.driver={{.Driver}} cgroup={{.CgroupDriver}} version={{.ServerVersion}} mirrors={{.RegistryConfig.Mirrors}} root={{.DockerRootDir}}'
+          sudo cat /etc/docker/daemon.json 2>/dev/null | tr '\n' ' ' | sed 's/^/CIR1451 docker.daemon_json=/'; echo
+          docker images --format '{{.Repository}}:{{.Tag}}' | tr '\n' ' ' | sed 's/^/CIR1451 docker.preloaded=/'; echo
+      - name: docker pull node:22
+        run: docker pull -q node:22
+      - name: docker pull python:3.12-slim
+        run: docker pull -q python:3.12-slim
+      - name: docker build
+        run: |
+          mkdir -p /tmp/ctx && printf 'FROM ubuntu:24.04\nRUN apt-get update && apt-get install -y --no-install-recommends curl git build-essential && rm -rf /var/lib/apt/lists/*\nRUN echo ok\n' > /tmp/ctx/Dockerfile
+          docker build -q -t cir1451 /tmp/ctx
+      - name: docker buildx build
+        run: |
+          printf 'FROM python:3.12-slim\nRUN pip install --no-cache-dir requests==2.32.5 flask==3.1.2\n' > /tmp/ctx/Dockerfile.py
+          docker buildx build -q --load -t cir1451py -f /tmp/ctx/Dockerfile.py /tmp/ctx
+      - name: docker run + postgres query
+        run: |
+          docker run --rm cir1451 true
+          docker run --rm --network host -e PGPASSWORD=bench postgres:17 psql -h 127.0.0.1 -U postgres -c 'select 1' >/dev/null
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { repository: microsoft/TypeScript, ref: v5.9.3, fetch-depth: 1 }
+      - name: setup-node 22 (cache npm)
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '22', cache: npm }
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: build (hereby local)
+        run: npx hereby local
+      - name: lint (hereby lint)
+        run: npx hereby lint
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { repository: BurntSushi/ripgrep, ref: 14.1.1, fetch-depth: 1 }
+      - name: rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: cargo fetch
+        run: cargo fetch --locked
+      - name: cargo build --release
+        run: cargo build --release --locked
+      - name: cargo test
+        run: cargo test --locked --all
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: setup-python 3.12 (no cache)
+        uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.12' }
+      - name: pip install
+        run: python -m pip install numpy==2.3.5 pandas==2.3.3 scipy==1.16.3 scikit-learn==1.7.2 matplotlib==3.10.7 pytest==8.4.2
+      - name: import + tiny compute
+        run: python -c "import numpy,pandas,scipy,sklearn,matplotlib; import numpy as np; print(np.linalg.svd(np.random.rand(800,800))[1][0])"
+  probe-coldtc:
+    # GitHub only: the same setup-* steps with the hosted tool cache moved aside, so the download cost is
+    # measured on GitHub's own hardware (the image effect without the hardware confound).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: hide tool cache
+        run: sudo mv /opt/hostedtoolcache /opt/htc.off && sudo mkdir -m 0777 /opt/hostedtoolcache
+      - name: setup-node 22
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '22' }
+      - name: setup-node 20
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '20' }
+      - name: setup-node 24
+        uses: actions/setup-node@v7.2.0
+        with: { node-version: '24' }
+      - name: setup-python 3.12
+        uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.12' }
+      - name: setup-python 3.13
+        uses: actions/setup-python@v7.1.0
+        with: { python-version: '3.13' }
+      - name: setup-go stable
+        uses: actions/setup-go@v7.1.0
+        with: { go-version: stable, cache: false }
+      - name: setup-java 21
+        uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: '21' }
+      - name: setup-java 17
+        uses: actions/setup-java@v6.3.0
+        with: { distribution: temurin, java-version: '17' }
