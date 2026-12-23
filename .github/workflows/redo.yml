@@ -1,0 +1,52 @@
+# CIR-1477: time the redesigned docker and python workloads. Scratch branch only, never published.
+name: cir1477 redo
+run-name: cir1477 redo github ${{ github.sha }}
+on:
+  push:
+    branches: ['cir1477-redo-github']
+permissions:
+  contents: read
+jobs:
+  docker-caddy:
+    name: docker-caddy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: fingerprint
+        run: bash bench/fingerprint.sh; nproc; id -u; grep '^cpu ' /proc/stat
+      - name: setup
+        run: bash workloads/docker-caddy/setup.sh
+      - name: work
+        run: bash workloads/docker-caddy/work.sh
+      - name: steal
+        if: ${{ always() }}
+        run: grep '^cpu ' /proc/stat
+  python-django:
+    name: python-django
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: docker-caddy
+    if: ${{ always() }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: fingerprint
+        run: bash bench/fingerprint.sh; nproc; id -u; grep '^cpu ' /proc/stat
+      - name: setup
+        run: bash workloads/python-django/setup.sh
+      - name: work
+        run: bash workloads/python-django/work.sh
+      - name: steal
+        if: ${{ always() }}
+        run: grep '^cpu ' /proc/stat
+
